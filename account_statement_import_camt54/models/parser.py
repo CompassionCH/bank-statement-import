@@ -76,14 +76,14 @@ class CamtParser(models.AbstractModel):
             if partner_ref:
                 transaction["partner_ref"] = partner_ref
         else:
-            # Swedish Bankgiro files give the payer's message only in the
-            # structured remittance information (no Ustrd).
+            # Structured remittance info last: Bankgiro (SE) gives the payer's
+            # message only there, PostFinance puts "?REJECT?0 ?ERROR?000" in it.
             xpath_exprs = [
                 "./ns:RmtInf/ns:Ustrd|./ns:RtrInf/ns:AddtlInf",
-                "./ns:RmtInf/ns:Strd/ns:RfrdDocInf/ns:Nb"
-                "|./ns:RmtInf/ns:Strd/ns:AddtlRmtInf",
                 "./ns:AddtlNtryInf",
                 "./ns:Refs/ns:InstrId",
+                "./ns:RmtInf/ns:Strd/ns:RfrdDocInf/ns:Nb"
+                "|./ns:RmtInf/ns:Strd/ns:AddtlRmtInf",
             ]
             payment_ref = transaction["payment_ref"]
             for xpath_expr in xpath_exprs:
