@@ -274,3 +274,56 @@ class TestGenerateBankStatement(TransactionCase):
             "Test remittance info",
             line_2.narration,
         )
+
+    def test_statement_import_camt054_bankgiro_label(self):
+        """Without Ustrd (Swedish Bankgiro), the label is the payer's message
+        from the structured remittance information, with the bank's
+        transaction id."""
+        self.env.ref("base.SEK").write({"active": True})
+        bank = self.env["res.partner.bank"].create(
+            {
+                "acc_number": "000000000000002",
+                "partner_id": self.env.ref("base.main_partner").id,
+                "company_id": self.env.ref("base.main_company").id,
+            }
+        )
+        self.env["account.journal"].create(
+            {
+                "name": "Test Bankgiro journal (camt054)",
+                "code": "TBG54",
+                "type": "bank",
+                "bank_account_id": bank.id,
+                "currency_id": self.env.ref("base.SEK").id,
+            }
+        )
+        testfile = file_path(
+            "account_statement_import_camt54/tests/samples/test-camt054-bankgiro.xml"
+        )
+        with open(testfile, "rb") as datafile:
+            action = (
+                self.env["account.statement.import"]
+                .create(
+                    {
+                        "statement_filename": "test-camt054-bankgiro.xml",
+                        "statement_file": base64.b64encode(datafile.read()),
+                    }
+                )
+                .import_file_button()
+            )
+        lines = (
+            self.env["account.bank.statement"]
+            .browse(action["domain"][0][2])
+            .line_ids.sorted("amount")
+        )
+        self.assertEqual(
+            lines.mapped("payment_ref"),
+            [
+                "Fadder ID: XX000000001 (2000000000000001)",
+                "KID nummer: 0000000000001 (2000000000000001)",
+                "Kollekt 261101 Fadderbarn Test (2000000000000001)",
+            ],
+        )
+        self.assertEqual(
+            lines.mapped("partner_name"),
+            ["TEST DEBTOR ONE", "TEST DEBTOR TWO", "TEST CHURCH"],
+        )

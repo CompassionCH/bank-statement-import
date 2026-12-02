@@ -76,16 +76,24 @@ class CamtParser(models.AbstractModel):
             if partner_ref:
                 transaction["partner_ref"] = partner_ref
         else:
+            # Swedish Bankgiro files give the payer's message only in the
+            # structured remittance information (no Ustrd).
             xpath_exprs = [
                 "./ns:RmtInf/ns:Ustrd|./ns:RtrInf/ns:AddtlInf",
+                "./ns:RmtInf/ns:Strd/ns:RfrdDocInf/ns:Nb"
+                "|./ns:RmtInf/ns:Strd/ns:AddtlRmtInf",
                 "./ns:AddtlNtryInf",
-                "/ns:Refs/ns:InstrId",
+                "./ns:Refs/ns:InstrId",
             ]
             payment_ref = transaction["payment_ref"]
             for xpath_expr in xpath_exprs:
-                found_node = node.xpath(xpath_expr, namespaces={"ns": ns})
-                if found_node:
-                    payment_ref = found_node[0].text
+                texts = [
+                    found.text
+                    for found in node.xpath(xpath_expr, namespaces={"ns": ns})
+                    if found.text
+                ]
+                if texts:
+                    payment_ref = " ".join(texts)
                     break
             trans_id_node = (
                 node.getparent()

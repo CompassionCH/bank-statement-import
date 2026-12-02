@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Anonymized Swedish Bankgiro camt.054 (Swedbank): the payer's message is
+     only in the structured remittance information (AddtlRmtInf and/or
+     RfrdDocInf/Nb), and each TxDtls has its own NtryDtls. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.054.001.02">
+<BkToCstmrDbtCdtNtfctn>
+<GrpHdr>
+<MsgId>TESTSESSCRED000000000000000002</MsgId>
+<CreDtTm>2026-11-27T18:47:41.907385</CreDtTm>
+<AddtlInf>CRED</AddtlInf>
+</GrpHdr>
+<Ntfctn>
+<Id>TESTSESSCRED00000000000000000200001</Id>
+<CreDtTm>2026-11-27T18:47:41.907385</CreDtTm>
+<Acct>
+<Id>
+<Othr>
+<Id>000000000000002</Id>
+<SchmeNm>
+<Cd>BBAN</Cd>
+</SchmeNm>
+</Othr>
+</Id>
+<Ccy>SEK</Ccy>
+</Acct>
+<TxsSummry>
+<TtlNtries>
+<NbOfNtries>1</NbOfNtries>
+<Sum>1500.00000</Sum>
+</TtlNtries>
+</TxsSummry>
+<Ntry>
+<Amt Ccy="SEK">1500.00</Amt>
+<CdtDbtInd>CRDT</CdtDbtInd>
+<Sts>BOOK</Sts>
+<BookgDt>
+<Dt>2026-11-27</Dt>
+</BookgDt>
+<AcctSvcrRef>2000000000000001</AcctSvcrRef>
+<BkTxCd>
+<Domn>
+<Cd>PMNT</Cd>
+<Fmly>
+<Cd>NTAV</Cd>
+<SubFmlyCd>NTAV</SubFmlyCd>
+</Fmly>
+</Domn>
+</BkTxCd>
+<NtryDtls>
+<TxDtls>
+<Refs>
+<AcctSvcrRef>200000000000000100000001</AcctSvcrRef>
+</Refs>
+<AmtDtls>
+<TxAmt>
+<Amt Ccy="SEK">360.00</Amt>
+</TxAmt>
+</AmtDtls>
+<RltdPties>
+<Dbtr>
+<Nm>TEST DEBTOR ONE</Nm>
+</Dbtr>
+</RltdPties>
+<RmtInf>
+<Strd>
+<RfrdDocInf>
+<Tp>
+<CdOrPrtry>
+<Cd>CINV</Cd>
+</CdOrPrtry>
+</Tp>
+</RfrdDocInf>
+<RfrdDocAmt>
+<RmtdAmt Ccy="SEK">360.00</RmtdAmt>
+</RfrdDocAmt>
+<AddtlRmtInf>Fadder ID: XX000000001</AddtlRmtInf>
+</Strd>
+</RmtInf>
+</TxDtls>
+</NtryDtls>
+<NtryDtls>
+<TxDtls>
+<Refs>
+<AcctSvcrRef>200000000000000100000002</AcctSvcrRef>
+</Refs>
+<AmtDtls>
+<TxAmt>
+<Amt Ccy="SEK">420.00</Amt>
+</TxAmt>
+</AmtDtls>
+<RltdPties>
+<Dbtr>
+<Nm>TEST DEBTOR TWO</Nm>
+</Dbtr>
+</RltdPties>
+<RmtInf>
+<Strd>
+<RfrdDocInf>
+<Tp>
+<CdOrPrtry>
+<Cd>CINV</Cd>
+</CdOrPrtry>
+</Tp>
+<Nb>KID nummer: 0000000000001</Nb>
+</RfrdDocInf>
+<RfrdDocAmt>
+<RmtdAmt Ccy="SEK">420.00</RmtdAmt>
+</RfrdDocAmt>
+</Strd>
+</RmtInf>
+</TxDtls>
+</NtryDtls>
+<NtryDtls>
+<TxDtls>
+<Refs>
+<AcctSvcrRef>200000000000000100000003</AcctSvcrRef>
+</Refs>
+<AmtDtls>
+<TxAmt>
+<Amt Ccy="SEK">720.00</Amt>
+</TxAmt>
+</AmtDtls>
+<RltdPties>
+<Dbtr>
+<Nm>TEST CHURCH</Nm>
+</Dbtr>
+</RltdPties>
+<RmtInf>
+<Strd>
+<RfrdDocInf>
+<Tp>
+<CdOrPrtry>
+<Cd>CINV</Cd>
+</CdOrPrtry>
+</Tp>
+<Nb>Kollekt 261101</Nb>
+</RfrdDocInf>
+<RfrdDocAmt>
+<RmtdAmt Ccy="SEK">720.00</RmtdAmt>
+</RfrdDocAmt>
+<AddtlRmtInf>Fadderbarn Test</AddtlRmtInf>
+</Strd>
+</RmtInf>
+</TxDtls>
+</NtryDtls>
+</Ntry>
+</Ntfctn>
+</BkToCstmrDbtCdtNtfctn>
+</Document>
