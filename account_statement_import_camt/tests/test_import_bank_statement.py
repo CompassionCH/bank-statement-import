@@ -109,7 +109,8 @@ class TestParserCommon(TransactionCase):
 class TestParser(TestParserCommon):
     """Tests for the camt parser itself."""
 
-    def _parse_single_tx_from_inline_camt(self, ntry_xml, account_currency="EUR"):
+    def _parse_inline_camt(self, ntry_xml, account_currency="EUR"):
+        """Transactions of a statement made of the given Ntry nodes."""
         camt_data = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
   <BkToCstmrStmt>
@@ -132,8 +133,60 @@ class TestParser(TestParserCommon):
 """
         currency, account_number, statements = self.parser.parse(camt_data.encode())
         self.assertEqual(len(statements), 1)
-        self.assertEqual(len(statements[0]["transactions"]), 1)
-        return currency, account_number, statements[0]["transactions"][0]
+        return currency, account_number, statements[0]["transactions"]
+
+    def _parse_single_tx_from_inline_camt(self, ntry_xml, account_currency="EUR"):
+        currency, account_number, transactions = self._parse_inline_camt(
+            ntry_xml, account_currency
+        )
+        self.assertEqual(len(transactions), 1)
+        return currency, account_number, transactions[0]
+
+    def test_parse_included_charges(self):
+        """A payment of 50 paid at the post office counter: the bank credits
+        48.80, the 1.20 cash deposit fee being included (Chrgs/ChrgInclInd),
+        and gives the net amount in the entry and in its transaction details.
+        The payment is imported at its gross amount and the fee apart, both
+        together making the amount credited."""
+        _, _, transactions = self._parse_inline_camt(
+            """
+<Ntry>
+  <Amt Ccy="CHF">48.8</Amt>
+  <CdtDbtInd>CRDT</CdtDbtInd>
+  <BookgDt>
+    <Dt>2026-12-01</Dt>
+  </BookgDt>
+  <AcctSvcrRef>A200021737019095</AcctSvcrRef>
+  <Chrgs>
+    <TtlChrgsAndTaxAmt Ccy="CHF">1.2</TtlChrgsAndTaxAmt>
+    <Rcrd>
+      <Amt Ccy="CHF">1.2</Amt>
+      <CdtDbtInd>DBIT</CdtDbtInd>
+      <ChrgInclInd>true</ChrgInclInd>
+    </Rcrd>
+  </Chrgs>
+  <NtryDtls>
+    <TxDtls>
+      <Refs>
+        <AcctSvcrRef>A200021737019095</AcctSvcrRef>
+      </Refs>
+      <Amt Ccy="CHF">48.8</Amt>
+      <CdtDbtInd>CRDT</CdtDbtInd>
+      <RmtInf>
+        <Ustrd>Construction de toilettes</Ustrd>
+      </RmtInf>
+    </TxDtls>
+  </NtryDtls>
+</Ntry>
+""",
+            account_currency="CHF",
+        )
+        payment, fee = transactions
+        self.assertAlmostEqual(payment["amount"], 50.0)
+        self.assertIn("Construction de toilettes", payment["payment_ref"])
+        self.assertAlmostEqual(fee["amount"], -1.2)
+        self.assertTrue(fee["payment_ref"].startswith("Bank Fees"))
+        self.assertAlmostEqual(payment["amount"] + fee["amount"], 48.8)
 
     def test_parse(self):
         self._do_parse_test("test-camt053", "golden-camt053.pydata")

@@ -469,12 +469,14 @@ class AccountStatementImportCamtParser(models.AbstractModel):
                 transaction["amount"] = detail_amount
             elif len(details_nodes) == 1 and det_node.tag.endswith("TxDtls"):
                 transaction["amount"] = amount
+            if det_node.tag.endswith("Rcrd"):
+                transaction["payment_ref"] = "Bank Fees"
+            self.parse_transaction_details(ns, det_node, transaction)
+            # After parse_transaction_details, which reads the amount of the
+            # transaction (net of the charges included) again
             if det_node.tag.endswith("TxDtls"):
                 transaction["amount"] -= total_charges
                 total_charges = 0.0  # fees is applied only once
-            elif det_node.tag.endswith("Rcrd"):
-                transaction["payment_ref"] = "Bank Fees"
-            self.parse_transaction_details(ns, det_node, transaction)
             if not det_node.tag.endswith("Rcrd"):
                 if not self.parse_amount_details_currency(ns, det_node, transaction):
                     self.parse_amount_details_currency(
