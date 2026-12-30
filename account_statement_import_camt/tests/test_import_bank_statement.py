@@ -188,6 +188,37 @@ class TestParser(TestParserCommon):
         self.assertTrue(fee["payment_ref"].startswith("Bank Fees"))
         self.assertAlmostEqual(payment["amount"] + fee["amount"], 48.8)
 
+    def test_parse_charges_without_details(self):
+        """An entry without transaction details is one line at the amount
+        booked by the bank, whether its charges are included in it or billed
+        apart (Chrgs/ChrgInclInd)."""
+        for included in ("true", "false"):
+            with self.subTest(included=included):
+                _, _, transaction = self._parse_single_tx_from_inline_camt(
+                    f"""
+<Ntry>
+  <Amt Ccy="CHF">18.8</Amt>
+  <CdtDbtInd>CRDT</CdtDbtInd>
+  <BookgDt>
+    <Dt>2026-12-01</Dt>
+  </BookgDt>
+  <AcctSvcrRef>A000000000000001</AcctSvcrRef>
+  <Chrgs>
+    <TtlChrgsAndTaxAmt Ccy="CHF">1.2</TtlChrgsAndTaxAmt>
+    <Rcrd>
+      <Amt Ccy="CHF">1.2</Amt>
+      <CdtDbtInd>DBIT</CdtDbtInd>
+      <ChrgInclInd>{included}</ChrgInclInd>
+    </Rcrd>
+  </Chrgs>
+  <AddtlNtryInf>Payment at the counter</AddtlNtryInf>
+</Ntry>
+""",
+                    account_currency="CHF",
+                )
+                self.assertAlmostEqual(transaction["amount"], 18.8)
+                self.assertEqual(transaction["payment_ref"], "Payment at the counter")
+
     def test_parse(self):
         self._do_parse_test("test-camt053", "golden-camt053.pydata")
 
