@@ -445,7 +445,10 @@ class AccountStatementImportCamtParser(models.AbstractModel):
 
         tx_details_nodes = node.xpath("./ns:NtryDtls/ns:TxDtls", namespaces={"ns": ns})
         details_nodes = list(tx_details_nodes)
-        charge_nodes = node.xpath(
+        # The amount of the entry is net of the charges included in it
+        # (ChrgInclInd). They are only split off a transaction in detail: the
+        # entry alone is imported as it is, at the amount booked by the bank.
+        charge_nodes = tx_details_nodes and node.xpath(
             "./ns:Chrgs/ns:Rcrd[ns:ChrgInclInd='true']", namespaces={"ns": ns}
         )
         details_nodes.extend(charge_nodes)
